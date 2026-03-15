@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinder-PR Platform | Offline Version</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); min-height: 100vh; padding: 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { text-align: center; color: white; padding: 30px 20px; }
+    header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    .card { background: white; border-radius: 20px; padding: 30px; margin-bottom: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.15); }
+    .card h2 { color: #333; margin-bottom: 20px; font-size: 1.3rem; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; color: #555; font-weight: 600; }
+    input, textarea { width: 100%; padding: 14px; border: 2px solid #e8e8e8; border-radius: 12px; font-size: 16px; }
+    textarea { min-height: 150px; resize: vertical; }
+    button { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 12px; cursor: pointer; width: 100%; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab { padding: 10px 20px; background: #f0f0f0; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+    .portal-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: #f8f9fa; border-radius: 12px; margin-bottom: 10px; cursor: pointer; border: 2px solid transparent; }
+    .portal-item:hover { background: #fff0f3; border-color: #f5576c; }
+    .portal-item input { width: 20px; height: 20px; accent-color: #f5576c; }
+    .portal-name { font-weight: 700; color: #333; }
+    .portal-desc { font-size: 0.9rem; color: #666; margin-top: 4px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-top: 6px; margin-right: 5px; }
+    .badge-free { background: #d4edda; color: #155724; }
+    .badge-paid { background: #fff3cd; color: #856404; }
+    #result { display: none; }
+    #result.show { display: block; }
+    .portal-link { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 12px; margin-bottom: 10px; text-decoration: none; color: inherit; }
+    .portal-link:hover { background: #e9ecef; }
+    .btn-open { background: #f5576c; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; }
+    .copy-box { background: #f8f9fa; padding: 20px; border-radius: 12px; margin-top: 15px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+    .hidden { display: none; }
+  </style>
+</head><body>
+  <div class="container">
+    <header>
+      <h1>🎵 Kinder-PR Platform</h1>
+      <p>Pressemitteilungen für Kinderlieder - DACH-Raum</p>
+    </header>
+
+    <div class="card" id="formCard">
+      <h2>📝 Pressemitteilung</h2>
+      <form id="prForm">
+        <div class="form-group">
+          <label>Titel *</label>
+          <input type="text" id="title" required placeholder="z.B. Neues Kinderlied-Album veröffentlicht">
+        </div>
+        <div class="form-group">
+          <label>Zusammenfassung *</label>
+          <textarea id="summary" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Vollständiger Text *</label>
+          <textarea id="content" rows="10" required placeholder="Hier den Pressetext eingeben..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Künstler/Projekt *</label>
+          <input type="text" id="company" required>
+        </div>
+        <div class="form-group">
+          <label>E-Mail *</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Website</label>
+          <input type="url" id="website" placeholder="https://...">
+        </div>
+
+        <div class="card" style="background: #fafafa; margin: 20px -10px;">
+          <h2>📡 Portale auswählen</h2>
+          
+          <div class="tabs">
+            <button type="button" class="tab active" onclick="showTab('de')">🇩🇪 Deutschland</button>
+            <button type="button" class="tab" onclick="showTab('at')">🇦🇹 Österreich</button>
+            <button type="button" class="tab" onclick="showTab('ch')">🇨🇭 Schweiz</button>
+            <button type="button" class="tab" onclick="showTab('intl')">🌍 International</button>
+          </div>
+
+          <div id="portals-de">
+            <div class="portal-item"><input type="checkbox" value="prgateway" checked><div><div class="portal-name">PR-Gateway</div><div class="portal-desc">Größter deutscher Presseportal-Distributor</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="openpr" checked><div><div class="portal-name">OpenPR.de</div><div class="portal-desc">Kostenlose Pressemitteilungen</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="pressebox"><div><div class="portal-name">PresseBox</div><div class="portal-desc">Deutsches Presseportal</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="liederarchiv" checked><div><div class="portal-name">Lieder-archiv.de</div><div class="portal-desc">Spezialisiert auf Kinderlieder!</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="kinderwelt"><div><div class="portal-name">Kinderwelt.de</div><div class="portal-desc">Kinderportal für Musik und Lernen</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="kidsgo"><div><div class="portal-name">KidsGo.de</div><div class="portal-desc">Kinderportal für Musik und Freizeit</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="netmoms"><div><div class="portal-name">NetMoms.de</div><div class="portal-desc">Große deutsche Mütter-Community</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="familie"><div><div class="portal-name">Familie.de</div><div class="portal-desc">Familienportal der Burda</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+          </div>
+
+          <div id="portals-at" class="hidden">
+            <div class="portal-item"><input type="checkbox" value="apaots"><div><div class="portal-name">APA-OTS</div><div class="portal-desc">Größtes österreichisches Presseportal</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="familienkiste"><div><div class="portal-name">Familien-Kiste.at</div><div class="portal-desc">Österreichisches Familienportal</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="biber"><div><div class="portal-name">Biber.at</div><div class="portal-desc">Österreichs größtes Kinderportal!</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="mamikreisel"><div><div class="portal-name">Mamikreisel.at</div><div class="portal-desc">Eltern-Community Österreich</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="wienkinder"><div><div class="portal-name">WienXtra Kinderinfo</div><div class="portal-desc">Wiener Kinderportal</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+          </div>
+
+          <div id="portals-ch" class="hidden">
+            <div class="portal-item"><input type="checkbox" value="presseportalch"><div><div class="portal-name">Presseportal Schweiz</div><div class="portal-desc">Schweizer Presseportal</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="familienservice"><div><div class="portal-name">Familien-Service.ch</div><div class="portal-desc">Schweizer Familienportal</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="swissmom"><div><div class="portal-name">Swissmom.ch</div><div class="portal-desc">Größte Schweizer Mütter-Community</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="kinderapp"><div><div class="portal-name">Kinderapp.ch</div><div class="portal-desc">Schweizer Kinderportal</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="zurichkinder"><div><div class="portal-name">Zürich Kinder</div><div class="portal-desc">Stadt Zürich Kinderportal</div><span class="badge badge-paid">💰 Kostenpflichtig</span></div></div>
+          </div>
+
+          <div id="portals-intl" class="hidden">
+            <div class="portal-item"><input type="checkbox" value="prlog" checked><div><div class="portal-name">PRLog.org</div><div class="portal-desc">International, SEO-stark</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+            <div class="portal-item"><input type="checkbox" value="1888"><div><div class="portal-name">1888PressRelease</div><div class="portal-desc">International kostenlos</div><span class="badge badge-free">✓ Kostenlos</span></div></div>
+          </div>
+        </div>
+
+        <button type="submit">🚀 Links generieren</button>
+      </form>
+    </div>
+
+    <div class="card" id="result">
+      <h2>📡 Deine Verteilungs-Links</h2>
+      <p style="margin-bottom: 20px;">Klicke auf die Portale, um sie zu öffnen. Kopiere dann den Text unten.</p>
+      
+      <div id="links-container"></div>
+
+      <h3 style="margin-top: 30px;">📝 Dein Pressetext (zum Kopieren)</h3>
+      <div class="copy-box" id="copyText"></div>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('copyText').innerText); this.textContent='✓ Kopiert!'" style="margin-top: 15px;">Text kopieren</button>
+      
+      <br><br>
+      <button onclick="location.reload()" style="background: #666;">← Neue Pressemitteilung</button>
+    </div>
+  </div>
+
+  <script>
+    const portals = {
+      prgateway: { name: 'PR-Gateway', url: 'https://www.pr-gateway.de/pressemitteilungen-verteilen/' },
+      openpr: { name: 'OpenPR.de', url: 'https://www.openpr.de/news/submit.html' },
+      pressebox: { name: 'PresseBox', url: 'https://www.pressebox.de/' },
+      liederarchiv: { name: 'Lieder-archiv.de', url: 'https://www.lieder-archiv.de/' },
+      kinderwelt: { name: 'Kinderwelt.de', url: 'https://www.kinderwelt.de/' },
+      kidsgo: { name: 'KidsGo.de', url: 'https://www.kidsgo.de/' },
+      netmoms: { name: 'NetMoms.de', url: 'https://www.netmoms.de/' },
+      familie: { name: 'Familie.de', url: 'https://www.familie.de/' },
+      apaots: { name: 'APA-OTS', url: 'https://www.ots.at/presseaussendung/' },
+      familienkiste: { name: 'Familien-Kiste.at', url: 'https://www.familien-kiste.at/' },
+      biber: { name: 'Biber.at', url: 'https://www.biber.at/' },
+      mamikreisel: { name: 'Mamikreisel.at', url: 'https://www.mamikreisel.at/' },
+      wienkinder: { name: 'WienXtra Kinderinfo', url: 'https://www.wienxtra.at/kinderinfo/' },
+      presseportalch: { name: 'Presseportal Schweiz', url: 'https://www.presseportal.ch/' },
+      familienservice: { name: 'Familien-Service.ch', url: 'https://www.familien-service.ch/' },
+      swissmom: { name: 'Swissmom.ch', url: 'https://www.swissmom.ch/' },
+      kinderapp: { name: 'Kinderapp.ch', url: 'https://www.kinderapp.ch/' },
+      zurichkinder: { name: 'Zürich Kinder', url: 'https://www.stadt-zuerich.ch/content/ssz/de/index/ueber_das_departement/publikationen/kinderspiegel.html' },
+      prlog: { name: 'PRLog.org', url: 'https://www.prlog.org/submit.html' },
+      '1888': { name: '1888PressRelease', url: 'https://www.1888pressrelease.com/submit-press-release.html' }
+    };
+
+    function showTab(country) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      ['de', 'at', 'ch', 'intl'].forEach(c => {
+        document.getElementById('portals-' + c).classList.add('hidden');
+      });
+      document.getElementById('portals-' + country).classList.remove('hidden');
+    }
+
+    document.getElementById('prForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const title = document.getElementById('title').value;
+      const summary = document.getElementById('summary').value;
+      const content = document.getElementById('content').value;
+      const company = document.getElementById('company').value;
+      const email = document.getElementById('email').value;
+      const website = document.getElementById('website').value;
+      
+      const selected = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      
+      const linksHtml = selected.map(id => {
+        const p = portals[id];
+        return `<a href="${p.url}" target="_blank" class="portal-link">
+          <div><div class="portal-name">${p.name}</div><div class="portal-desc">${p.url}</div></div>
+          <span class="btn-open">Öffnen →</span>
+        </a>`;
+      }).join('');
+      
+      document.getElementById('links-container').innerHTML = linksHtml;
+      
+      const fullText = `${title}
+
+${summary}
+
+${content}
+
+---
+Kontakt:
+${company}
+E-Mail: ${email}
+${website ? 'Website: ' + website : ''}`;
+
+      document.getElementById('copyText').textContent = fullText;
+      
+      document.getElementById('formCard').classList.add('hidden');
+      document.getElementById('result').classList.add('show');
+      window.scrollTo(0, 0);
+    });
+  </script>
+</body>
+</html>
